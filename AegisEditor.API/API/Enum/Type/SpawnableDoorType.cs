@@ -5,6 +5,7 @@ using AegisEditor.API.Attributes;
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
 namespace AegisEditor.API.Enum;
 
+[AssetsEnum]
 public enum SpawnableDoorType
 {
     [AssetsName("LCZ BreakableDoor")]

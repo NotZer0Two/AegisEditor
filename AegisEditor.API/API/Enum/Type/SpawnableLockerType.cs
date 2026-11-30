@@ -3,6 +3,7 @@ using AegisEditor.API.Attributes;
 
 namespace AegisEditor.API.Enum;
 
+[AssetsEnum]
 public enum SpawnableLockerType
 {
     [AssetsName("RegularMedkitStructure")]

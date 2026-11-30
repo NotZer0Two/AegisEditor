@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using AegisEditor.API.Enum;
 using AegisEditor.API.Extensions;
 using AegisEditor.API.Interfaces;
+using AegisEditor.API.Interfaces.Updates;
 using TMPro;
 using UnityEngine;
 
@@ -10,10 +11,9 @@ namespace AegisEditor.API.Features.Spawnable;
 /// <summary>
 /// Text toy.
 /// </summary>
-public class AegisText : AegisSpawnable, INetworked, IPreCheckUseless
+public class AegisText : AegisSpawnable, INetworked, IPreCheckUseless, ITracked
 {
-    private string _lastText;
-    private Vector2 _lastSize;
+    private string _previewText;
     private Vector2 _appliedSize;
     
     /// <inheritdoc />
@@ -60,8 +60,11 @@ public class AegisText : AegisSpawnable, INetworked, IPreCheckUseless
         if (!Application.isEditor)
             return;
 
-        if (text != _lastText && textMesh != null)
+        if (text != _previewText && textMesh != null)
+        {
             textMesh.text = text;
+            _previewText = text;
+        }
 
         if (textMesh == null)
             return;
@@ -81,6 +84,13 @@ public class AegisText : AegisSpawnable, INetworked, IPreCheckUseless
     }
     
     /// <inheritdoc />
+    public void RegisterTracked()
+    {
+        Track(PropertyUpdate.Text, () => text);
+        Track(PropertyUpdate.DisplaySize, () => displaySize, equals: (a, b) => a == b);
+    }
+
+    /// <inheritdoc />
     public override bool UpdateClient(List<(PropertyUpdate propertyName, object value)> value)
     {
         bool changed = base.UpdateClient(value);
@@ -88,20 +98,6 @@ public class AegisText : AegisSpawnable, INetworked, IPreCheckUseless
         if (billboard && !value.Exists(x => x.propertyName == PropertyUpdate.Rotation))
         {
             value.Add((PropertyUpdate.Rotation, transform.rotation));
-            changed = true;
-        }
-        
-        if (text != _lastText)
-        {
-            value.Add((PropertyUpdate.Text, text));
-            _lastText = text;
-            changed = true;
-        }
-        
-        if (displaySize != _lastSize)
-        {
-            value.Add((PropertyUpdate.DisplaySize, displaySize));
-            _lastSize = displaySize;
             changed = true;
         }
 
@@ -145,5 +141,5 @@ public class AegisText : AegisSpawnable, INetworked, IPreCheckUseless
     public uint NetID { get; set; }
     
     /// <inheritdoc />
-    public bool ShouldSpawn() => string.IsNullOrEmpty(text);
+    public bool IsUseless() => string.IsNullOrEmpty(text);
 }

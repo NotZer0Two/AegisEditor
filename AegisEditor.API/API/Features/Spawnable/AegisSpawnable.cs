@@ -4,6 +4,7 @@ using AegisEditor.API.Enum;
 using AegisEditor.API.Extensions;
 using AegisEditor.API.Features.ServerSided;
 using AegisEditor.API.Interfaces;
+using AegisEditor.API.Interfaces.Updates;
 using UnityEngine;
 
 namespace AegisEditor.API.Features.Spawnable;
@@ -34,6 +35,8 @@ public class AegisSpawnable : MonoBehaviour, ISpawnable
     private bool _clientDirty;
     private float? _syncInterval;
     internal float NextSyncTime;
+    
+    private List<ITrackedObject> _trackedProperties;
     
     private List<(PropertyUpdate propertyName, object value)> _cachedUpdateList = new();
     
@@ -195,6 +198,11 @@ public class AegisSpawnable : MonoBehaviour, ISpawnable
         get => transform.parent != null ? transform.parent.GetComponentInParent<AegisCullingParent>() : null;
     }
     
+    /// <summary>
+    /// If this spawnable syncs registered properties to the client.
+    /// </summary>
+    internal bool IsTracked => this is ITrackedObject;
+    
     /// <inheritdoc />
     public virtual SpawnableType Type { get; }
 
@@ -221,6 +229,17 @@ public class AegisSpawnable : MonoBehaviour, ISpawnable
     private void Start() 
     {
         GetClientTransform(out _lastPosition, out _lastRotation, out _lastScale);
+        
+        if (this is ITracked tracked)
+        {
+            tracked.RegisterTracked();
+
+            if (_trackedProperties != null)
+            {
+                foreach (ITrackedObject property in _trackedProperties)
+                    property.Capture();
+            }
+        }
         
         OnStart();
         
@@ -333,6 +352,12 @@ public class AegisSpawnable : MonoBehaviour, ISpawnable
         {
             value.Add((PropertyUpdate.Scale, currentScale));
             _lastScale = currentScale;
+        }
+
+        if (_trackedProperties != null)
+        {
+            foreach (ITrackedObject property in _trackedProperties)
+                property.Poll(value);
         }
 
         return value.Count > start;
@@ -473,4 +498,24 @@ public class AegisSpawnable : MonoBehaviour, ISpawnable
     /// Initializes In Editor.
     /// </summary>
     public virtual void InitializeInEditor() {}
+    
+    /// <summary>
+    /// Registers a property that is sent to the client whenever its value changes.
+    /// Only call from <see cref="ITracked.RegisterTracked"/>.
+    /// </summary>
+    /// <param name="property">The property sent to the client.</param>
+    /// <param name="getter">Reads the current value.</param>
+    /// <param name="convert">Converts the value before sending, null sends it as is.</param>
+    /// <param name="equals">Custom comparison, null uses the default comparer.</param>
+    internal void Track<T>(
+        PropertyUpdate property,
+        Func<T> getter,
+        Func<T, object> convert = null,
+        Func<T, T, bool> equals = null,
+        Action<T> onChanged = null)
+    {
+        _trackedProperties ??= new List<ITrackedObject>();
+        _trackedProperties.Add(new TrackedProperty<T>(
+            property, getter, convert, equals ?? EqualityComparer<T>.Default.Equals, onChanged));
+    }
 }

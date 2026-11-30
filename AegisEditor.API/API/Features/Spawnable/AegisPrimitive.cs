@@ -3,6 +3,7 @@ using AegisEditor.API.Enum;
 using AegisEditor.API.Extensions;
 using AegisEditor.API.Features.Editor;
 using AegisEditor.API.Interfaces;
+using AegisEditor.API.Interfaces.Updates;
 using UnityEngine;
 
 namespace AegisEditor.API.Features.Spawnable;
@@ -10,7 +11,7 @@ namespace AegisEditor.API.Features.Spawnable;
 /// <summary>
 /// Primitive.
 /// </summary>
-public class AegisPrimitive : AegisSpawnable, ICollidable, INetworked, IPreCheckUseless
+public class AegisPrimitive : AegisSpawnable, ICollidable, INetworked, IPreCheckUseless, ITracked
 {
     private SpawnablePrimitive _primitiveType;
     private Color _lastColor;
@@ -130,44 +131,27 @@ public class AegisPrimitive : AegisSpawnable, ICollidable, INetworked, IPreCheck
     }
     
     /// <inheritdoc />
-    public override bool UpdateClient(List<(PropertyUpdate propertyName, object value)> value)
+    public void RegisterTracked()
     {
-        bool changed = base.UpdateClient(value);
+        if (IsParentOnly)
+            return;
 
-        if (Color != _lastColor)
-        {
-            value.Add((PropertyUpdate.PrimitiveColor, ToNetworkColor(Color)));
-            _lastColor = Color;
-            changed = true;
-        }
+        Track(PropertyUpdate.PrimitiveColor, () => Color, c => ToNetworkColor(c), (a, b) => a == b);
+        Track(PropertyUpdate.PrimitiveType, () => PrimitiveType);
+        Track(PropertyUpdate.PrimitiveFlags, GetFlags, onChanged: _ => UpdateColliderLayer());
+    }
 
-        if (PrimitiveType != _primitiveType)
-        {
-            value.Add((PropertyUpdate.PrimitiveType, PrimitiveType));
-            _primitiveType = PrimitiveType;
-            changed = true;
-        }
+    private AegisPrimitiveFlags GetFlags()
+    {
+        AegisPrimitiveFlags flags = AegisPrimitiveFlags.None;
 
-        if (IsVisible != _lastVisibility || IsCollidable != _lastCollidable)
-        {
-            AegisPrimitiveFlags flags = AegisPrimitiveFlags.None;
+        if (IsVisible)
+            flags |= AegisPrimitiveFlags.Visible;
 
-            if (IsVisible)
-                flags |= AegisPrimitiveFlags.Visible;
+        if (IsCollidable)
+            flags |= AegisPrimitiveFlags.Collidable;
 
-            if (IsCollidable)
-                flags |= AegisPrimitiveFlags.Collidable;
-
-            value.Add((PropertyUpdate.PrimitiveFlags, flags));
-
-            _lastVisibility = IsVisible;
-            _lastCollidable = IsCollidable;
-
-            UpdateColliderLayer();
-            changed = true;
-        }
-
-        return changed;
+        return flags;
     }
 
     /// <inheritdoc />
@@ -231,7 +215,7 @@ public class AegisPrimitive : AegisSpawnable, ICollidable, INetworked, IPreCheck
     }
 
     /// <inheritdoc />
-    public bool ShouldSpawn() => !IsParentOnly && !IsVisible && !IsCollidable;
+    public bool IsUseless() => !IsParentOnly && !IsVisible && !IsCollidable;
 
     private void UpdateColliderLayer()
     {

@@ -11,8 +11,8 @@ namespace AegisEditor.API.Interfaces;
 public interface IPreCheckUseless
 {
     /// <summary>
-    /// Checks if the object can be spawned or not.
+    /// Checks whether the spawnable serves no purpose and should be skipped.
     /// </summary>
-    /// <returns>if the object should be spawned or not.</returns>
-    public bool ShouldSpawn();
+    /// <returns>True if the spawnable should not be spawned.</returns>
+    bool IsUseless();
 }

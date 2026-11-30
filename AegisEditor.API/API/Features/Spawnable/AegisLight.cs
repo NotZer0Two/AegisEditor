@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using AegisEditor.API.Enum;
 using AegisEditor.API.Extensions;
 using AegisEditor.API.Interfaces;
+using AegisEditor.API.Interfaces.Updates;
 using UnityEngine;
 
 namespace AegisEditor.API.Features.Spawnable;
@@ -9,7 +10,7 @@ namespace AegisEditor.API.Features.Spawnable;
 /// <summary>
 /// Light spawnable.
 /// </summary>
-public class AegisLight : AegisSpawnable, INetworked, IPreCheckUseless
+public class AegisLight : AegisSpawnable, INetworked, IPreCheckUseless, ITracked
 {
     private SpawnableLightType _lastLightType;
     private float _lastRange;
@@ -118,35 +119,21 @@ public class AegisLight : AegisSpawnable, INetworked, IPreCheckUseless
     }
 
     /// <inheritdoc />
-    public override bool UpdateClient(List<(PropertyUpdate propertyName, object value)> value)
+    public void RegisterTracked()
     {
-        bool changed = base.UpdateClient(value);
-
-        changed |= Track(ref _lastLightType, LightType, PropertyUpdate.LightType, value);
-        changed |= Track(ref _lastRange, Range, PropertyUpdate.Range, value);
-        changed |= Track(ref _lastColor, Color, PropertyUpdate.LightColor, value);
-        changed |= Track(ref _lastIntensity, Intensity, PropertyUpdate.Intensity, value);
-        changed |= Track(ref _lastShadowType, ShadowType, PropertyUpdate.ShadowType, value);
-        changed |= Track(ref _lastShadowStrength, ShadowStrength, PropertyUpdate.ShadowStrength, value);
-        changed |= Track(ref _lastShape, Shape, PropertyUpdate.LightShape, value);
-        changed |= Track(ref _lastSpotAngle, SpotAngle, PropertyUpdate.SpotAngle, value);
-        changed |= Track(ref _lastInnerSpotAngle, InnerSpotAngle, PropertyUpdate.InnerSpotAngle, value);
-
-        return changed;
+        Track(PropertyUpdate.LightType, () => LightType);
+        Track(PropertyUpdate.Range, () => Range);
+        Track(PropertyUpdate.LightColor, () => Color);
+        Track(PropertyUpdate.Intensity, () => Intensity);
+        Track(PropertyUpdate.ShadowType, () => ShadowType);
+        Track(PropertyUpdate.ShadowStrength, () => ShadowStrength);
+        Track(PropertyUpdate.LightShape, () => Shape);
+        Track(PropertyUpdate.SpotAngle, () => SpotAngle);
+        Track(PropertyUpdate.InnerSpotAngle, () => InnerSpotAngle);
     }
-
+    
     /// <inheritdoc />
-    public bool ShouldSpawn() => Range == 0 || Intensity <= 0;
-
-    private static bool Track<T>(ref T last, T current, PropertyUpdate property, List<(PropertyUpdate propertyName, object value)> list)
-    {
-        if (EqualityComparer<T>.Default.Equals(last, current))
-            return false;
-
-        last = current;
-        list.Add((property, current));
-        return true;
-    }
+    public bool IsUseless() => Range == 0 || Intensity <= 0;
 
     private void ApplyToLight()
     {

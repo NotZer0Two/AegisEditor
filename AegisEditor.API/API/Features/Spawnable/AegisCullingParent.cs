@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using AegisEditor.API.Enum;
 using AegisEditor.API.Interfaces;
+using AegisEditor.API.Interfaces.Updates;
 using UnityEngine;
 
 namespace AegisEditor.API.Features.Spawnable;
@@ -8,7 +9,7 @@ namespace AegisEditor.API.Features.Spawnable;
 /// <summary>
 /// Hides every child object when no player sees it. Bounds are defined manually through <see cref="boundsCollider"/>.
 /// </summary>
-public class AegisCullingParent : AegisSpawnable, INetworked, INotAToyButAToy, IKeepComponents
+public class AegisCullingParent : AegisSpawnable, INetworked, INotAToyButAToy, IKeepComponents, ITracked
 {
     private static readonly Color WireColor = new(0.2588f, 0.6745f, 1f, 1f);
     private static readonly Color FillColor = new(0.2588f, 0.6745f, 1f, 0.1f);
@@ -40,27 +41,10 @@ public class AegisCullingParent : AegisSpawnable, INetworked, INotAToyButAToy, I
     }
     
     /// <inheritdoc />
-    public override bool UpdateClient(List<(PropertyUpdate propertyName, object value)> value)
+    public void RegisterTracked()
     {
-        bool changed = base.UpdateClient(value);
-
-        Bounds bounds = boundsCollider.bounds;
-
-        if (bounds.center != _lastBoundsPosition)
-        {
-            value.Add((PropertyUpdate.BoundsPosition, bounds.center));
-            _lastBoundsPosition = bounds.center;
-            changed = true;
-        }
-
-        if (bounds.size != _lastBoundsSize)
-        {
-            value.Add((PropertyUpdate.BoundsSize, bounds.size));
-            _lastBoundsSize = bounds.size;
-            changed = true;
-        }
-
-        return changed;
+        Track(PropertyUpdate.BoundsPosition, () => boundsCollider.bounds.center);
+        Track(PropertyUpdate.BoundsSize, () => boundsCollider.bounds.size);
     }
 
     /// <inheritdoc />

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using AegisEditor.API.Enum;
 using AegisEditor.API.Interfaces;
+using AegisEditor.API.Interfaces.Updates;
 using UnityEditor;
 using UnityEngine;
 
@@ -9,7 +10,7 @@ namespace AegisEditor.API.Features.Spawnable;
 /// <summary>
 /// I think pyra would like capybaras lol.
 /// </summary>
-public class AegisCapybara : AegisSpawnable, ICollidable, INetworked
+public class AegisCapybara : AegisSpawnable, ICollidable, INetworked, ITracked
 {
     private static GUIContent _fallbackIcon;
     private const string MeshPath = "Packages/it.pyyra.aegiseditor/Assets/Mesh/Capy.fbx";
@@ -37,20 +38,8 @@ public class AegisCapybara : AegisSpawnable, ICollidable, INetworked
     }
 
     /// <inheritdoc />
-    public override bool UpdateClient(List<(PropertyUpdate propertyName, object value)> value)
-    {
-        bool changed = base.UpdateClient(value);
-
-        if (isCollidable != _lastCollidable)
-        {
-            value.Add((PropertyUpdate.IsCollidableCapy, isCollidable));
-            _lastCollidable = isCollidable;
-            ApplyColliders();
-            changed = true;
-        }
-
-        return changed;
-    }
+    public void RegisterTracked() =>
+        Track(PropertyUpdate.IsCollidableCapy, () => isCollidable, onChanged: _ => ApplyColliders());
 
     /// <inheritdoc />
     public override void InitializeInEditor()
