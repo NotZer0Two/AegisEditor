@@ -127,8 +127,7 @@ public class PrefabInfo(int id, BundleInfo bundle, string prefabName)
 
             foreach (AegisSpawnable spawnable in Spawnables)
             {
-                // TODO Rename to IsUseless
-                if (spawnable is IPreCheckUseless preCheckUseless && preCheckUseless.ShouldSpawn())
+                if (spawnable is IPreCheckUseless preCheckUseless && preCheckUseless.IsUseless())
                     continue;
 
                 if (spawnable is not IStaticIgnore)

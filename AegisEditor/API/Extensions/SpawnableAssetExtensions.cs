@@ -1,14 +1,15 @@
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Reflection;
 using AegisEditor.API.Attributes;
-using AegisEditor.API.Enum;
 using Mirror;
 using UnityEngine;
-using Object = System.Object;
 
 namespace AegisEditor.API.Extensions;
 
 /// <summary>
-/// Extensions for <see cref="SpawnableAssetType"/>.
+/// Extensions for spawnable asset enums and spawnable prefabs.
 /// </summary>
 public static class SpawnableAssetExtensions
 {
@@ -31,39 +32,61 @@ public static class SpawnableAssetExtensions
 
         return instance;
     }
-    
+
     /// <summary>
-    /// Gets the string value of the enum member.
+    /// Gets the asset name of an enum member, as defined by its <see cref="AssetsName"/> attribute.
     /// </summary>
+    /// <typeparam name="T">The enum type. Must be marked with <see cref="AssetsEnumAttribute"/>.</typeparam>
     /// <param name="id">The enum member.</param>
-    /// <returns>The string value.</returns>
-    public static string GetName(this SpawnableAssetType id) =>
-        GetAssetName(id);
-    
+    /// <returns>The asset name of the member.</returns>
+    /// <exception cref="ArgumentException">
+    /// The enum type is not marked with <see cref="AssetsEnumAttribute"/>.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// The enum member has no <see cref="AssetsName"/> attribute.
+    /// </exception>
+    public static string GetName<T>(this T id)
+        where T : struct, System.Enum
+    {
+        return AssetNameCache<T>.Names.TryGetValue(id, out string? name)
+            ? name
+            : throw new InvalidOperationException(
+                $"{typeof(T).Name}.{id} has no [{nameof(AssetsName)}] attribute.");
+    }
+
     /// <summary>
-    /// Gets the string value of the enum member.
+    /// Caches the asset names of an enum type, resolved once through reflection.
     /// </summary>
-    /// <param name="id">The enum member.</param>
-    /// <returns>The string value.</returns>
-    public static string GetName(this SpawnableDoorType id) =>
-        GetAssetName(id);
-    
-    /// <summary>
-    /// Gets the string value of the enum member.
-    /// </summary>
-    /// <param name="id">The enum member.</param>
-    /// <returns>The string value.</returns>
-    public static string GetName(this SpawnableCamera id) =>
-        GetAssetName(id);
-    
-    /// <summary>
-    /// Gets the string value of the enum member.
-    /// </summary>
-    /// <param name="id">The enum member.</param>
-    /// <returns>The string value.</returns>
-    public static string GetName(this SpawnableLockerType id) =>
-        GetAssetName(id);
-    
-    private static string GetAssetName(System.Enum id) =>
-        ((AssetsName)Attribute.GetCustomAttribute(id.GetType().GetField(id.ToString()), typeof(AssetsName))).Asset;
+    /// <typeparam name="T">The enum type.</typeparam>
+    private static class AssetNameCache<T>
+        where T : struct, System.Enum
+    {
+        /// <summary>
+        /// Maps each enum member that has an <see cref="AssetsName"/> attribute to its asset name.
+        /// </summary>
+        public static readonly Dictionary<T, string> Names = Build();
+
+        private static Dictionary<T, string> Build()
+        {
+            Type type = typeof(T);
+
+            if (!type.IsDefined(typeof(AssetsEnumAttribute), false))
+                throw new ArgumentException(
+                    $"{type.Name} is not marked with [{nameof(AssetsEnumAttribute)}].");
+
+            Dictionary<T, string> names = new();
+
+            foreach (FieldInfo field in type.GetFields(BindingFlags.Public | BindingFlags.Static))
+            {
+                AssetsName? attribute = field.GetCustomAttribute<AssetsName>();
+
+                if (attribute is null)
+                    continue;
+
+                names[(T)field.GetValue(null)!] = attribute.Asset;
+            }
+
+            return names;
+        }
+    }
 }

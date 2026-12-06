@@ -4,6 +4,7 @@ using System.IO;
 using System.Security.Cryptography;
 using AegisEditor.API.Enum;
 using AegisEditor.API.Interfaces;
+using AegisEditor.API.Interfaces.Updates;
 using AegisEditor.API.Struct;
 using UnityEditor;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace AegisEditor.API.Features.Spawnable;
 /// <summary>
 /// Speaker. Mirrors the SpeakerToy settings and holds named audio clips.
 /// </summary>
-public class AegisSpeaker : AegisSpawnable, INetworked, ISerializationCallbackReceiver
+public class AegisSpeaker : AegisSpawnable, INetworked, ISerializationCallbackReceiver, ITracked
 {
     [SerializeField, HideInInspector] private List<string> _names = new();
     [SerializeField, HideInInspector] private List<bool> _loops = new();
@@ -97,41 +98,14 @@ public class AegisSpeaker : AegisSpawnable, INetworked, ISerializationCallbackRe
         _lastMinDistance = MinDistance;
         _lastMaxDistance = MaxDistance;
     }
-
+    
     /// <inheritdoc />
-    public override bool UpdateClient(List<(PropertyUpdate propertyName, object value)> value)
+    public void RegisterTracked()
     {
-        bool changed = base.UpdateClient(value);
-
-        if (IsSpatial != _lastIsSpatial)
-        {
-            value.Add((PropertyUpdate.SpeakerIsSpatial, IsSpatial));
-            _lastIsSpatial = IsSpatial;
-            changed = true;
-        }
-
-        if (!Mathf.Approximately(Volume, _lastVolume))
-        {
-            value.Add((PropertyUpdate.SpeakerVolume, Volume));
-            _lastVolume = Volume;
-            changed = true;
-        }
-
-        if (!Mathf.Approximately(MinDistance, _lastMinDistance))
-        {
-            value.Add((PropertyUpdate.SpeakerMinDistance, MinDistance));
-            _lastMinDistance = MinDistance;
-            changed = true;
-        }
-
-        if (!Mathf.Approximately(MaxDistance, _lastMaxDistance))
-        {
-            value.Add((PropertyUpdate.SpeakerMaxDistance, MaxDistance));
-            _lastMaxDistance = MaxDistance;
-            changed = true;
-        }
-
-        return changed;
+        Track(PropertyUpdate.SpeakerIsSpatial, () => IsSpatial);
+        Track(PropertyUpdate.SpeakerVolume, () => Volume, equals: Mathf.Approximately);
+        Track(PropertyUpdate.SpeakerMinDistance, () => MinDistance, equals: Mathf.Approximately);
+        Track(PropertyUpdate.SpeakerMaxDistance, () => MaxDistance, equals: Mathf.Approximately);
     }
 
     /// <summary>
