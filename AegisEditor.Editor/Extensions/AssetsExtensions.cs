@@ -587,4 +587,31 @@ public static class AssetsExtensions
 
         return lockerSpawner;
     }
+    
+    /// <summary>
+    /// Adds particle to the bundle.
+    /// </summary>
+    /// <param name="bundle">The bundle to target.</param>
+    /// <param name="parent">Parent to target.</param>
+    /// <returns>The newly created decal.</returns>
+    /// <example>BundleExtensions.GetBundle()?.AddParticle(Selection.activeTransform);</example>
+    public static AegisParticleEmitter AddParticle(this AegisPrefab bundle, Transform parent)
+    {
+        GameObject go = new GameObject($"Spawnpoint")
+        {
+            transform =
+            {
+                parent = parent
+            }
+        };
+
+        AegisParticleEmitter lockerSpawner = go.AddComponent<AegisParticleEmitter>();
+
+        lockerSpawner.InitializeInEditor();
+
+        Undo.RegisterCreatedObjectUndo(lockerSpawner.gameObject, "Created Particle");
+        Selection.activeGameObject = lockerSpawner.gameObject;
+
+        return lockerSpawner;
+    }
 }

@@ -57,6 +57,9 @@ public static class MiscMenu
     [MenuItem(Editor.Path + Path + "SpawnPoint")]
     private static void OnCreateSpawnPoint() => BundleExtensions.GetBundle()?.AddSpawnPoint(Selection.activeTransform);
     
+    [MenuItem(Editor.Path + Path + "Particles")]
+    private static void OnCreateParticles() => BundleExtensions.GetBundle()?.AddSpawnPoint(Selection.activeTransform);
+    
     [MenuItem(Editor.Path + "/Spawnables", true)]
     private static bool OnPrimitiveValidation() => BundleExtensions.GetBundle() != null;
 }
