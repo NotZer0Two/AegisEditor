@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using AegisEditor.API.Enum;
 using AegisEditor.API.Extensions;
 using AegisEditor.API.Features.Editor;
+using AegisEditor.API.Features.Utils;
 using AegisEditor.API.Interfaces;
 using AegisEditor.API.Interfaces.Updates;
 using UnityEngine;
@@ -198,6 +199,22 @@ public class AegisPrimitive : AegisSpawnable, ICollidable, INetworked, IPreCheck
         if (IsParentOnly)
             return false;
 
+        if (PrimitiveType.IsCustom() && Application.isPlaying)
+        {
+            if (AegisAPI.ServerSpawner == null)
+                return false;
+
+            int start = colliders.Count;
+            AegisAPI.ServerSpawner.OnRequestCollider(this, colliders);
+
+            if (colliders.Count == start)
+                return false;
+
+            _collider = colliders[start];
+            UpdateColliderLayer();
+            return true;
+        }
+
         Mesh mesh = MaterialCache.GetMeshFromCache(PrimitiveType);
         GameObject colliderObject = new GameObject($"{name}-SyncCollision");
         colliderObject.transform.SetParent(transform, false);
@@ -205,7 +222,7 @@ public class AegisPrimitive : AegisSpawnable, ICollidable, INetworked, IPreCheck
 
         MeshCollider meshCollider = colliderObject.AddComponent<MeshCollider>();
         meshCollider.sharedMesh = mesh;
-        meshCollider.convex = true;
+        meshCollider.convex = !PrimitiveType.IsFlat();
 
         _collider = meshCollider;
         UpdateColliderLayer();

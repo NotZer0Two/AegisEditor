@@ -9,4 +9,9 @@ public enum SpawnablePrimitive : byte
     Cube,
     Plane,
     Quad,
+    Cone,
+    Triangle,
+    TriangleSolid,
+    Triangle90,
+    Triangle90Solid
 }

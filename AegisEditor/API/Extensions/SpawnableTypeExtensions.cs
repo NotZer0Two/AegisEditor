@@ -1,6 +1,7 @@
 using System;
 using AdminToys;
 using AegisEditor.API.Enum;
+using InventorySystem.Items;
 
 namespace AegisEditor.API.Extensions;
 

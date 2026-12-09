@@ -54,6 +54,10 @@ namespace AegisEditor;
    prefab.Despawn();
  */
 
+// TODO: Tesla Gate
+// TODO: Phone
+// TODO: Shoes
+
 /// <summary>
 /// Init of the plugin.
 /// </summary>

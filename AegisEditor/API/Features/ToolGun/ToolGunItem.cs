@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using InventorySystem.Items;
 using InventorySystem.Items.Firearms;
 using InventorySystem.Items.Firearms.Attachments;
 using InventorySystem.Items.Firearms.Modules;
@@ -36,7 +37,7 @@ public class ToolGunItem
 
     public static bool TryAdd(Player player)
     {
-        Item item = player.AddItem(ItemType.GunCOM18);
+        Item? item = player.AddItem(ItemType.GunCOM18);
         if (item == null)
             return false;
 
