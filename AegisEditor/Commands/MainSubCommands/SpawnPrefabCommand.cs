@@ -1,9 +1,11 @@
 using System;
 using System.Linq;
+using System.Text;
 using AegisEditor.API.Extensions;
 using AegisEditor.API.Features;
 using CommandSystem;
 using LabApi.Features.Wrappers;
+using NorthwoodLib.Pools;
 using RemoteAdmin;
 using UnityEngine;
 
@@ -46,6 +48,9 @@ public class SpawnPrefabCommand : ICommand
             response = $"Bundle \"{bundleName}\" does not exist or is invalid.\nAvailable Bundles:\n{string.Join("\n", bundleNames.Select(n => $" - \"{n}\" - Status {(AegisAPI.IsBundleLoaded(n) ? "✓" : "(X)")}"))}";
             return false;
         }
+        
+        if (arguments.Count == 1)
+            return SpawnAll(bundle, playerSender.ReferenceHub.transform.position, out response);
 
         if (!bundle.Base.Contains(prefabName))
         {
@@ -73,5 +78,30 @@ public class SpawnPrefabCommand : ICommand
 
         response = $"Spawned prefab [{prefab.Id}] {prefabName}";
         return true;
+    }
+    
+    private static bool SpawnAll(BundleInfo bundle, Vector3 position, out string response)
+    {
+        StringBuilder sb = StringBuilderPool.Shared.Rent();
+        int spawned = 0;
+
+        foreach (string prefabName in bundle.Prefabs.Where(p => p.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)))
+        {
+            PrefabInfo prefab = bundle.CreatePrefab(prefabName);
+
+            if (prefab == null || !prefab.Spawn(position, Vector3.zero, Vector3.one))
+            {
+                prefab?.Unload();
+                sb.AppendLine($" - failed: {prefabName}");
+                continue;
+            }
+
+            prefab.ShowAll();
+            spawned++;
+            sb.AppendLine($" - [{prefab.Id}] {prefabName}");
+        }
+
+        response = $"Spawned {spawned} prefab(s) from \"{bundle.Name}\":\n{StringBuilderPool.Shared.ToStringReturn(sb)}";
+        return spawned > 0;
     }
 }
