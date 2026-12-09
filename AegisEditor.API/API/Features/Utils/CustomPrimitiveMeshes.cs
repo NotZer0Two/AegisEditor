@@ -10,7 +10,7 @@ namespace AegisEditor.API.Features.Utils;
 /// </summary>
 public static class CustomPrimitiveMeshes
 {
-    private const string MeshFolder = "Packages/it.pyyra.aegiseditor/Assets/Mesh/";
+    private const string MeshFolder = "Packages/it.pyyra.aegiseditor/Assets/Mesh/Primitives/";
 
     /// <summary>
     /// If the primitive has no Unity built-in equivalent.
@@ -38,6 +38,11 @@ public static class CustomPrimitiveMeshes
             _ => throw new ArgumentOutOfRangeException(nameof(primitive), primitive, null),
         };
 
-        return AssetDatabase.LoadAssetAtPath<Mesh>(MeshFolder + file);
+        Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>($"{MeshFolder}{file}");
+
+        if (mesh == null)
+            throw new InvalidOperationException($"Failed to load mesh: {MeshFolder}{file}");
+
+        return mesh;
     }
 }
