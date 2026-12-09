@@ -91,6 +91,14 @@ public class AegisDoor : AegisSpawnable
         SpawnableDoorType.HeavyContainment => "HCZ BreakableDoor",
         SpawnableDoorType.Entrance => "EZ BreakableDoor",
         SpawnableDoorType.BulkDoor => "HCZ BulkDoor",
+        SpawnableDoorType.Door914 => "914 Door",
+        SpawnableDoorType.GarageDoorWhite => "GarageDoor_White Variant",
+        SpawnableDoorType.GarageDoorWhiteTall => "GarageDoor_White_Tall",
+        SpawnableDoorType.GarageDoorYellow => "GarageDoor_Yellow",
+        SpawnableDoorType.GateDoor => "Keycard Pryable GateDoor",
+        SpawnableDoorType.SZ_Exterior_Double => "SZ Exterior Double Door",
+        SpawnableDoorType.SZ_Exterior_Single => "SZ Exterior Single door",
+        SpawnableDoorType.SZ_Interior_Single => "SZ Interior Single door",
         _ => "EZ BreakableDoor",
     };
     
