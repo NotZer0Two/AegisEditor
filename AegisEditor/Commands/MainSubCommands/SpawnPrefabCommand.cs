@@ -4,6 +4,7 @@ using System.Text;
 using AegisEditor.API.Extensions;
 using AegisEditor.API.Features;
 using CommandSystem;
+using LabApi.Features.Wrappers;
 using NorthwoodLib.Pools;
 using RemoteAdmin;
 using UnityEngine;
@@ -31,13 +32,14 @@ public class SpawnPrefabCommand : ICommand
             return false;
         }
 
-        if (arguments.Count < 1)
+        if (arguments.Count < 2)
         {
-            response = "Syntax: aegiseditor spawnprefab (bundleName) [prefabName] [scale]  (no prefab spawns every prefab of the bundle)";
+            response = "Syntax: aegiseditor spawnprefab (bundleName) (prefabName) (scale)";
             return false;
         }
 
         string bundleName = arguments.At(0);
+        string prefabName = arguments.At(1);
 
         if (!AegisAPI.TryLoadBundle(bundleName, out BundleInfo bundle))
         {
@@ -46,11 +48,9 @@ public class SpawnPrefabCommand : ICommand
             response = $"Bundle \"{bundleName}\" does not exist or is invalid.\nAvailable Bundles:\n{string.Join("\n", bundleNames.Select(n => $" - \"{n}\" - Status {(AegisAPI.IsBundleLoaded(n) ? "✓" : "(X)")}"))}";
             return false;
         }
-
+        
         if (arguments.Count == 1)
             return SpawnAll(bundle, playerSender.ReferenceHub.transform.position, out response);
-
-        string prefabName = arguments.At(1);
 
         if (!bundle.Base.Contains(prefabName))
         {
@@ -79,7 +79,7 @@ public class SpawnPrefabCommand : ICommand
         response = $"Spawned prefab [{prefab.Id}] {prefabName}";
         return true;
     }
-
+    
     private static bool SpawnAll(BundleInfo bundle, Vector3 position, out string response)
     {
         StringBuilder sb = StringBuilderPool.Shared.Rent();

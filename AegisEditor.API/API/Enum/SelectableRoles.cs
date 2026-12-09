@@ -33,5 +33,7 @@ public enum SelectableRoles : sbyte
     AlphaFlamingo,
     ZombieFlamingo,
     NtfFlamingo,
-    ChaosFlamingo
+    ChaosFlamingo,
+    Scp953,
+    DrivableChaosCar
 }

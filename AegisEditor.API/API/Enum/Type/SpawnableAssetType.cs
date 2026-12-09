@@ -42,5 +42,18 @@ public enum SpawnableAssetType
     TargetDBoyObject,
     
     [AssetsName("binaryTargetPrefab")]
-    TargetBinaryObject
+    TargetBinaryObject,
+    
+    [AssetsName("Barbed Wire")]
+    BarbedWire,
+    
+    // TODO Move 
+    [AssetsName("Landline Phone")]
+    Phone,
+    
+    [AssetsName("Tesla Gate")]
+    TeslaGateVisual,
+    
+    [AssetsName("Tesla Gate Rework")]
+    TeslaGate
 }

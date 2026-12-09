@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using AegisEditor.API.Public.Interfaces;
+using InventorySystem.Items;
 using LabApi.Features.Wrappers;
 using UnityEngine;
 

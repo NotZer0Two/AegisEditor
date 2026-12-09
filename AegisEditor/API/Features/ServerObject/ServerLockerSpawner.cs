@@ -8,6 +8,7 @@ using AegisEditor.API.Features.Spawnable;
 using AegisEditor.API.Interfaces.Network;
 using AegisEditor.API.Public;
 using AegisEditor.API.Struct;
+using InventorySystem.Items;
 using InventorySystem.Items.Pickups;
 using LabApi.Features.Wrappers;
 using MapGeneration.Distributors;
@@ -47,12 +48,6 @@ public class ServerLockerSpawner : NetworkedObject, IServerSidedWaypoint
         t.SetParent(null);
         t.SetPositionAndRotation(source.transform.position, source.transform.rotation);
         t.localScale = source.transform.lossyScale;
-
-        if (instance.TryGetComponent(out StructurePositionSync structurePositionSync))
-        {
-            structurePositionSync.Network_position = source.transform.position;
-            structurePositionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(source.transform.rotation.eulerAngles.y / 5.625f);
-        }
         
         locker = instance;
         slots = source.Slots.ToDictionary(s => s.Name, s => s.ChamberIndices);

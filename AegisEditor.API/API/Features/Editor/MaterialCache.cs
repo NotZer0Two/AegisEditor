@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using AegisEditor.API.Enum;
 using AegisEditor.API.Extensions;
 using AegisEditor.API.Features.Spawnable;
+using AegisEditor.API.Features.Utils;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -177,9 +178,10 @@ public static class MaterialCache
 
     private static Mesh LoadMesh(SpawnablePrimitive type)
     {
-        PrimitiveType primitiveType = type.ToPrimitiveType();
+        if (type.IsCustom())
+            return CustomPrimitiveMeshes.Load(type);
 
-        GameObject obj = GameObject.CreatePrimitive(primitiveType);
+        GameObject obj = GameObject.CreatePrimitive(type.ToPrimitiveType());
         Mesh mesh = obj.GetComponent<MeshFilter>().sharedMesh;
         Object.DestroyImmediate(obj);
         return mesh;

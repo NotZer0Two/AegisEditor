@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using AdminToys;
 using AegisEditor.API.Enum;
@@ -9,6 +10,7 @@ using AegisEditor.API.Features.ServerSided;
 using AegisEditor.API.Features.Spawnable;
 using AegisEditor.API.Features.Utils;
 using AegisEditor.API.Struct;
+using FastResources;
 using UnityEngine;
 
 namespace AegisEditor;
@@ -18,6 +20,8 @@ namespace AegisEditor;
 /// </summary>
 public class DefaultObjectSpawner : ObjectSpawner
 {
+    private static readonly Dictionary<PrimitiveToyType, Mesh> PrimitiveMeshes = new();
+    
     /// <inheritdoc />
     public override void OnSpawnObject(AegisSpawnable info)
     {
@@ -35,6 +39,35 @@ public class DefaultObjectSpawner : ObjectSpawner
                     colliders.AddRange(ColliderCloner.Clone(prefab, info.transform, $"{info.name}-SyncCollision"));
                 break;
 
+            case SpawnableType.Primitive:
+                AegisPrimitive primitive = (AegisPrimitive)info;
+                PrimitiveToyType type = Enum.Parse<PrimitiveToyType>(primitive.PrimitiveType.ToString());
+
+                if (!PrimitiveMeshes.TryGetValue(type, out Mesh? mesh) || mesh == null)
+                {
+                    mesh = null;
+
+                    foreach (PrimitiveToyMeshPair pair in FastResourcesDatabase.GetAll<PrimitiveToyMeshPair>())
+                    {
+                        if (pair.Type == type)
+                            mesh = pair.Mesh;
+                    }
+
+                    if (mesh == null)
+                        break;
+
+                    PrimitiveMeshes[type] = mesh;
+                }
+
+                GameObject colliderObject = new GameObject($"{info.name}-SyncCollision");
+                colliderObject.transform.SetParent(info.transform, false);
+
+                MeshCollider meshCollider = colliderObject.AddComponent<MeshCollider>();
+                meshCollider.sharedMesh = mesh;
+                meshCollider.convex = !primitive.PrimitiveType.IsFlat();
+
+                colliders.Add(meshCollider);
+                break;
             default:
                 base.OnRequestCollider(info, colliders);
                 break;

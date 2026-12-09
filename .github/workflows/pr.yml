@@ -25,8 +25,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - name: Download SCP:SL references
+      - name: Download References
         uses: Axwabo/scpsl-references-downloader@v1
+        with:
+          branch: ${{ vars.BRANCH }}
 
       - name: Get Unity Editor DLL from cache
         id: download-unity-editor-dll
