@@ -28,4 +28,19 @@ public static class PrimitiveMenu
 
     [MenuItem(Editor.Path + Path + "/Cylinder")]
     private static void OnCreateCylinderPrimitive() => BundleExtensions.GetBundle()?.AddPrimitive(Selection.activeTransform, SpawnablePrimitive.Cylinder);
+
+    [MenuItem(Editor.Path + Path + "/Cone")]
+    private static void OnCreateConePrimitive() => BundleExtensions.GetBundle()?.AddPrimitive(Selection.activeTransform, SpawnablePrimitive.Cone);
+
+    [MenuItem(Editor.Path + Path + "/Triangle")]
+    private static void OnCreateTrianglePrimitive() => BundleExtensions.GetBundle()?.AddPrimitive(Selection.activeTransform, SpawnablePrimitive.Triangle);
+
+    [MenuItem(Editor.Path + Path + "/Triangle Solid")]
+    private static void OnCreateTriangleSolidPrimitive() => BundleExtensions.GetBundle()?.AddPrimitive(Selection.activeTransform, SpawnablePrimitive.TriangleSolid);
+
+    [MenuItem(Editor.Path + Path + "/Triangle 90")]
+    private static void OnCreateTriangle90Primitive() => BundleExtensions.GetBundle()?.AddPrimitive(Selection.activeTransform, SpawnablePrimitive.Triangle90);
+
+    [MenuItem(Editor.Path + Path + "/Triangle 90 Solid")]
+    private static void OnCreateTriangle90SolidPrimitive() => BundleExtensions.GetBundle()?.AddPrimitive(Selection.activeTransform, SpawnablePrimitive.Triangle90Solid);
 }

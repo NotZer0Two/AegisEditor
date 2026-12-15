@@ -32,6 +32,12 @@ public static class MiscMenu
     [MenuItem(Editor.Path + Path + "Asset")]
     private static void OnCreateAsset() => BundleExtensions.GetBundle()?.AddAsset(Selection.activeTransform);
 
+    [MenuItem(Editor.Path + Path + "Phone")]
+    private static void OnCreatePhone() => BundleExtensions.GetBundle()?.AddAsset(Selection.activeTransform, SpawnableAssetType.Phone);
+
+    [MenuItem(Editor.Path + Path + "Tesla Gate")]
+    private static void OnCreateTeslaGate() => BundleExtensions.GetBundle()?.AddAsset(Selection.activeTransform, SpawnableAssetType.TeslaGate);
+
     [MenuItem(Editor.Path + Path + "Interactable")]
     private static void OnCreateInteractable() => BundleExtensions.GetBundle()
         ?.AddInteractable(Selection.activeTransform, AegisInteractableShape.Box);
