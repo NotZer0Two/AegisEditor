@@ -21,7 +21,7 @@ public class SpawnPrefabCommand : ICommand
     public string[] Aliases { get; } = ["sp"];
 
     /// <inheritdoc />
-    public string Description => "Spawns a prefab at your position";
+    public string Description => "Spawns one prefab or all prefabs from a bundle at your position";
 
     /// <inheritdoc />
     public bool Execute(ArraySegment<string> arguments, ICommandSender sender, out string response)
@@ -32,14 +32,14 @@ public class SpawnPrefabCommand : ICommand
             return false;
         }
 
-        if (arguments.Count < 2)
+        if (arguments.Count == 0)
         {
-            response = "Syntax: aegiseditor spawnprefab (bundleName) (prefabName) (scale)";
+            response = "Syntax: aegiseditor spawnprefab (bundleName) [prefabName|*] [scale]";
             return false;
         }
 
         string bundleName = arguments.At(0);
-        string prefabName = arguments.At(1);
+        string prefabName = arguments.Count > 1 ? arguments.At(1) : "*";
 
         if (!AegisAPI.TryLoadBundle(bundleName, out BundleInfo bundle))
         {
@@ -49,19 +49,19 @@ public class SpawnPrefabCommand : ICommand
             return false;
         }
         
-        if (arguments.Count == 1)
-            return SpawnAll(bundle, playerSender.ReferenceHub.transform.position, out response);
-
-        if (!bundle.Base.Contains(prefabName))
-        {
-            response = $"Prefab \"{prefabName}\" does not exist in bundle \"{bundleName}\".\nAvailable Prefabs:\n{string.Join("\n", bundle.Prefabs.Select(n => $" - \"{n}\""))}";
-            return false;
-        }
-
         float scale = 1f;
         if (arguments.Count >= 3 && !float.TryParse(arguments.At(2), out scale))
         {
             response = $"Failed parsing scale from \"{arguments.At(2)}\"";
+            return false;
+        }
+
+        if (prefabName == "*" || string.IsNullOrWhiteSpace(prefabName))
+            return SpawnAll(bundle, playerSender.ReferenceHub.transform.position, scale, out response);
+
+        if (!bundle.Base.Contains(prefabName))
+        {
+            response = $"Prefab \"{prefabName}\" does not exist in bundle \"{bundleName}\".\nAvailable Prefabs:\n{string.Join("\n", bundle.Prefabs.Select(n => $" - \"{n}\""))}";
             return false;
         }
 
@@ -80,7 +80,7 @@ public class SpawnPrefabCommand : ICommand
         return true;
     }
     
-    private static bool SpawnAll(BundleInfo bundle, Vector3 position, out string response)
+    private static bool SpawnAll(BundleInfo bundle, Vector3 position, float scale, out string response)
     {
         StringBuilder sb = StringBuilderPool.Shared.Rent();
         int spawned = 0;
@@ -89,7 +89,7 @@ public class SpawnPrefabCommand : ICommand
         {
             PrefabInfo prefab = bundle.CreatePrefab(prefabName);
 
-            if (prefab == null || !prefab.Spawn(position, Vector3.zero, Vector3.one))
+            if (prefab == null || !prefab.Spawn(position, Vector3.zero, Vector3.one * scale))
             {
                 prefab?.Unload();
                 sb.AppendLine($" - failed: {prefabName}");
