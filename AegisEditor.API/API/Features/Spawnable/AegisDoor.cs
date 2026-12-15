@@ -29,6 +29,12 @@ public class AegisDoor : AegisSpawnable
     /// </summary>
     [Tooltip("Everything less than 0 will set the default game value")]
     public float Health = -1;
+
+    /// <summary>
+    /// Whether the door ignores all damage.
+    /// </summary>
+    [Tooltip("The door cannot be destroyed by anything.")]
+    public bool Unbreakable;
     
     /// <summary>
     /// Is the door opened.
