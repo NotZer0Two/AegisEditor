@@ -206,6 +206,7 @@ public static class AssetsExtensions
         };
 
         AegisWaypoint itemspawner = go.AddComponent<AegisWaypoint>();
+        itemspawner.boundsSize = Vector3.one;
 
         itemspawner.InitializeInEditor();
 
