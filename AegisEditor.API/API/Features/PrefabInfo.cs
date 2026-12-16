@@ -146,6 +146,11 @@ public class PrefabInfo(int id, BundleInfo bundle, string prefabName)
                 spawnable.Spawn(this);
             }
 
+            Spawnables = Object.GetComponentsInChildren<AegisSpawnable>();
+
+            int missing = Object.GetComponentsInChildren<Component>(true).Count(static x => x == null);
+            AegisServerCalls.Log.Invoke($"{PrefabName}: missing {missing}, spawnables {Spawnables.Length}");
+            
             ParentBundle.PrefabSpawned?.Invoke(this);
             return true;
         }

@@ -45,8 +45,14 @@ public class ServerDoorSpawner : NetworkedObject, IServerSidedWaypoint
             RequiredPermissions = (DoorPermissionFlags)source.Permissions,
         };
 
-        if (door is BreakableDoor broken && source.Health < 0)
+        if (door is BreakableDoor broken && source.Health >= 0)
+        {
             broken.MaxHealth = source.Health;
+            broken.RemainingHealth = source.Health;
+        }
+
+        if (source.Unbreakable && door is BreakableDoor breakable)
+            breakable.IgnoredDamageSources = (DoorDamageType)(-1);
         
         if(source.Lock != DoorLockReasonEditor.None)
             door.ServerChangeLock((DoorLockReason)source.Lock, true);

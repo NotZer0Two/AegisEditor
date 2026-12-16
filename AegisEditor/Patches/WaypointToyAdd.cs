@@ -21,6 +21,6 @@ public class WaypointToyAdd
             return true;
             
         Player? player = fpm.Hub != null ? Player.Get(fpm.Hub) : null;
-        return !ClientSideRegistry.IsHidden(__instance._waypointToy.netId, player);
+        return !ClientSideRegistry.IsHidden(__instance.WaypointToy.netId, player);
     }
 }

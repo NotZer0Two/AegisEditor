@@ -23,8 +23,8 @@ public class ClientSidePrimitive(AegisPrimitive source) : ClientSideObject(sourc
             (source.IsVisible ? PrimitiveFlags.Visible : PrimitiveFlags.None) |
             (source.IsCollidable ? PrimitiveFlags.Collidable : PrimitiveFlags.None);
         
-        writer.Write((int)source.PrimitiveType.ToPrimitiveType());
-        writer.Write(AegisPrimitive.ToNetworkColor(source.Color));
+        writer.Write((int)source.PrimitiveType);
+        writer.Write(source.Color);
         writer.Write((byte)(primitiveFlags));
     }
 }

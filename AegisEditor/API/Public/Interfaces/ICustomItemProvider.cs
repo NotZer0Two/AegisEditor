@@ -1,3 +1,5 @@
+using InventorySystem.Items;
+
 namespace AegisEditor.API.Public.Interfaces;
 
 using LabApi.Features.Wrappers;

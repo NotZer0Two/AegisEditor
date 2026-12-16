@@ -108,6 +108,8 @@ public class AegisPlugin : Plugin<AegisConfig>
     /// <inheritdoc/>
     public override void Enable()
     {
+        UnityAssemblyFix.Apply();
+        
         Instance = this;
         DirectoryInfo path = PathManager.Plugins.CreateSubdirectory("AegisEditor");
         

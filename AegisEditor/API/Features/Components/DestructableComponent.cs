@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using AegisEditor.API.Enum;
 using AegisEditor.API.Features.Editor;
+using InventorySystem.Items;
 using InventorySystem.Items.Firearms.Modules;
 using InventorySystem.Items.ThrowableProjectiles;
 using MEC;

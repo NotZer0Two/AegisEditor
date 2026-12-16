@@ -275,8 +275,7 @@ public sealed class MERImporter : Importer<SchematicObjectDataList>
                 waypoint.visualizeBounds = parsedVisualize;
 
             if (block.Properties.TryGetValue("BoundsSize", out object size) && TryParseFloats(size, 3, out float[] v))
-                waypoint.boundsSize = Vector3.Min(new Vector3(Mathf.Abs(v[0]), Mathf.Abs(v[1]), Mathf.Abs(v[2])),
-                    Vector3.one * AegisWaypoint.MaxBounds);
+                waypoint.SetBoundsSize(new Vector3(v[0], v[1], v[2]));
         }
 
         context.TryAddAnimator(waypoint.gameObject, block.AnimatorName);
