@@ -52,7 +52,7 @@ public class ServerDoorSpawner : NetworkedObject, IServerSidedWaypoint
         }
 
         if (source.Unbreakable && door is BreakableDoor breakable)
-            breakable.IgnoredDamageSources = (DoorDamageType)(-1);
+            breakable.IgnoredDamageSources = DoorDamageType.None;
         
         if(source.Lock != DoorLockReasonEditor.None)
             door.ServerChangeLock((DoorLockReason)source.Lock, true);

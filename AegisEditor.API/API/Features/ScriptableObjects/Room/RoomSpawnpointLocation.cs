@@ -17,4 +17,10 @@ public class RoomSpawnpointLocation : SchematicSpawnpoint
 
     [field: SerializeField]
     public Vector3 LocalRotation { get; set; }
+    
+    [field: SerializeField]
+    public bool Christmas {get; set;}
+        
+    [field: SerializeField]
+    public bool Halloween {get; set;}
 }
