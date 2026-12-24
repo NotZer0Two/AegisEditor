@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using AegisEditor.API.Extensions;
 using AegisEditor.API.Features.Editor;
-using AegisEditor.Editor.Extensions;
 using UnityEditor;
 using UnityEngine;
 
-namespace AegisEditor.Editor.API.Features;
+namespace AegisEditor.API.Features.Importers;
 
 /// <summary>
 /// State and helpers shared by every importer during one import.

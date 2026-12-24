@@ -206,7 +206,7 @@ public class AegisSpawnable : MonoBehaviour, ISpawnable
     /// <inheritdoc />
     public virtual SpawnableType Type { get; }
 
-    private void Awake()
+    protected virtual void Awake()
     {
         toUpdate = transform;
         Vector3 currentScale = toUpdate.localScale;

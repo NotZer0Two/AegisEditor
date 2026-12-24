@@ -28,7 +28,7 @@ public static class SpawnLocationExtensions
             case RoomSpawnpointLocation roomLocation:
                 RoomIdentifier? room = roomLocation.Room.FindRoom();
 
-                if (room != null)
+                if (room == null)
                 {
                     pose = Pose.identity;
                     return false;

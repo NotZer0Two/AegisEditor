@@ -7,11 +7,13 @@ using AegisEditor.API.Enum;
 using AegisEditor.API.Extensions;
 using AegisEditor.API.Features;
 using AegisEditor.API.Features.Components;
+using AegisEditor.API.Features.Importers;
 using AegisEditor.API.Features.Spawnable;
 using AegisEditor.API.Features.ToolGun;
 using AegisEditor.API.Features.ToolGun.Events;
 using AegisEditor.API.Public;
 using AegisEditor.API.Struct;
+using AegisEditor.Importers;
 using AegisEditor.Updaters;
 using HarmonyLib;
 using Interactables.Interobjects;
@@ -149,6 +151,7 @@ public class AegisPlugin : Plugin<AegisConfig>
             StaticUnityMethods.OnUpdate += AegisAPI.CheckForFileChanges;
         }
         
+        ServerEvents.RoundRestarted += LiveImporterRegistry.UnloadAll;
         ToolGunManager.Enable();
         CustomHandlersManager.RegisterEventsHandler(_toolGunEvents);
     }
@@ -162,6 +165,8 @@ public class AegisPlugin : Plugin<AegisConfig>
         ServerEvents.RoundRestarted -= DespawnAutoSpawnedPrefabs;
         ServerEvents.ProjectileExploding -= OnProjectileExploding;
         DespawnAutoSpawnedPrefabs();
+        ServerEvents.RoundRestarted -= LiveImporterRegistry.UnloadAll;
+        LiveImporterRegistry.UnloadAll();
 
         CustomHandlersManager.UnregisterEventsHandler(_toolGunEvents);
         ToolGunManager.Disable();
@@ -206,6 +211,7 @@ public class AegisPlugin : Plugin<AegisConfig>
         Timing.CallDelayed(1.5f, () =>
         {
             MapEditor.Purge();
+            LiveImporterRegistry.LoadAll(Config.AutoImports);
 
             foreach (string name in AegisPlugin.Instance.Config.AutoMaps)
             {
