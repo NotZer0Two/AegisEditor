@@ -9,7 +9,7 @@
         <Platforms>AnyCPU</Platforms>
         <Nullable>disable</Nullable>
         <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
-        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <IncludeSymbols>true</IncludeSymbols>
 
@@ -19,6 +19,8 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <nullable>enable</nullable>
         <NoWarn>CS0649</NoWarn>
+        
+        <Version>5.4.15</Version>
     </PropertyGroup>
 
     <ItemGroup>

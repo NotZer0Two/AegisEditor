@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json.Nodes;
 using LabApi.Features.Wrappers;
 using LabApi.Loader.Features.Paths;
@@ -19,19 +20,23 @@ internal static class UnityAssemblyFix
     private const string AssemblyFile = "AegisEditor.API.dll";
 
     /// <summary>
-    /// Installs the API into Managed, registers it in ScriptingAssemblies.json and restarts the server if anything changed.
+    /// Installs or updates the API in Managed, registers it in ScriptingAssemblies.json and restarts the server if anything changed.
     /// </summary>
-    internal static void Apply()
+    /// <returns>True if a restart was scheduled.</returns>
+    internal static bool Apply()
     {
         bool installed = InstallToManaged();
         bool registered = RegisterScriptingAssembly();
 
-        if (installed || registered)
-            Timing.CallDelayed(2f, Server.Restart);
+        if (!installed && !registered)
+            return false;
+
+        Timing.CallDelayed(2f, Server.Restart);
+        return true;
     }
 
     /// <summary>
-    /// Copies the API from the dependencies folder into the game's Managed folder.
+    /// Copies the API from the dependencies folder into the game's Managed folder if it is missing or its version differs.
     /// </summary>
     /// <returns>True if the API was copied.</returns>
     private static bool InstallToManaged()
@@ -46,11 +51,23 @@ internal static class UnityAssemblyFix
                 return false;
 
             string target = Path.Combine(Application.dataPath, "Managed", AssemblyFile);
+
             if (File.Exists(target))
-                return false;
+            {
+                Version installed = AssemblyName.GetAssemblyName(target).Version;
+                Version available = AssemblyName.GetAssemblyName(source).Version;
+
+                if (installed == available)
+                    return false;
+
+                string old = target + ".old";
+                File.Delete(old);
+                File.Move(target, old);
+                Logger.Warn($"Updating AegisEditor.API from {installed} to {available}.");
+            }
 
             File.Copy(source, target);
-            Logger.Warn("AegisEditor.API was installed into Managed. Restarting the server. go boycot unity for this sorry for the issue (https://issuetracker.unity.com/issues/26619/assetbundle-monobehaviour-shows-as-missing-script-in-standalone-player-when-its-assembly-is-loaded-at-runtime-with-assemblyload)");
+            Logger.Warn("AegisEditor.API was installed into Managed. Restarting the server.");
             return true;
         }
         catch (Exception e)
