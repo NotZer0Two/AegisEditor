@@ -1,5 +1,7 @@
 using AegisEditor.API.Enum;
+using AegisEditor.API.Extensions;
 using AegisEditor.API.Features.Spawnable;
+using Hazards;
 using LabApi.Events.Arguments.PlayerEvents;
 using LabApi.Events.Handlers;
 using LabApi.Features.Wrappers;
@@ -14,7 +16,7 @@ namespace AegisEditor.API.Features.ServerObject;
 /// </summary>
 public class ServerHazardSpawner : NetworkedObject
 {
-    private readonly Hazard? _hazard;
+    private readonly EnvironmentalHazard? _hazard;
     private readonly AegisHazard Source;
 
     /// <summary>
@@ -26,13 +28,10 @@ public class ServerHazardSpawner : NetworkedObject
         Source = source;
         Quaternion rotation = Quaternion.Euler(source.Rotation);
 
-        _hazard = source.hazardType switch
-        {
-            AegisHazardType.Sinkhole => SinkholeHazard.Spawn(source.Position, rotation, source.Scale),
-            AegisHazardType.Tantrum => TantrumHazard.Spawn(source.Position, rotation, source.Scale),
-            AegisHazardType.Amnestic => AmnesticCloudHazard.Spawn(source.Position, rotation, source.Scale),
-            _ => null
-        };
+        _hazard = UnityEngine.Object.Instantiate(PrefabCache.Get<EnvironmentalHazard>(source.hazardType.GetName()));
+        
+        _hazard.transform.SetPositionAndRotation(source.Position, rotation);
+        _hazard.transform.localScale = source.Scale;
 
         if (_hazard is null)
         {
@@ -43,17 +42,17 @@ public class ServerHazardSpawner : NetworkedObject
         _hazard.MaxDistance = source.maxDistance;
         _hazard.MaxHeightDistance = source.maxHeightDistance;
 
-        if (_hazard is DecayableHazard decayable && source.decaySpeed >= 0f)
+        if (_hazard is TemporaryHazard decayable && source.decaySpeed >= 0f)
             decayable.DecaySpeed = source.decaySpeed;
 
-        NetworkServer.Spawn(_hazard.Base.gameObject);
+        NetworkServer.Spawn(_hazard.gameObject);
 
         foreach (NetworkConnectionToClient connection in NetworkServer.connections.Values)
-            NetworkServer.HideForConnection(_hazard.Base.netIdentity, connection);
+            NetworkServer.HideForConnection(_hazard.netIdentity, connection);
 
         PlayerEvents.EnteringHazard += Enter;
         PlayerEvents.LeftHazard += Exit;
-        NetId = _hazard.Base.netId;
+        NetId = _hazard.netId;
         ClientSideRegistry.TrackedIds.Add(NetId);
     }
 
@@ -63,31 +62,31 @@ public class ServerHazardSpawner : NetworkedObject
     /// <inheritdoc />
     public override void Spawn(Player player)
     {
-        if (_hazard is null || _hazard.IsDestroyed || player.IsDestroyed)
+        if (_hazard is null || !_hazard.IsActive || player.IsDestroyed)
             return;
 
-        NetworkServer.ShowForConnection(_hazard.Base.netIdentity, player.Connection);
+        NetworkServer.ShowForConnection(_hazard.netIdentity, player.Connection);
     }
 
     /// <inheritdoc />
     public override void Destroy(Player player)
     {
-        if (_hazard is null || _hazard.IsDestroyed || player.IsDestroyed)
+        if (_hazard is null || !_hazard.IsActive || player.IsDestroyed)
             return;
 
-        NetworkServer.HideForConnection(_hazard.Base.netIdentity, player.Connection);
+        NetworkServer.HideForConnection(_hazard.netIdentity, player.Connection);
     }
 
     /// <inheritdoc />
     public override void Release()
     {
         ClientSideRegistry.TrackedIds.Remove(NetId);
-        _hazard?.Destroy();
+        NetworkServer.Destroy(_hazard?.gameObject);
     }
 
     private void Enter(PlayerEnteringHazardEventArgs ev)
     {
-        if (_hazard != ev.Hazard)
+        if (_hazard != ev.Hazard.Base)
             return;
         
         foreach (AegisAction action in Source.onEntering)
@@ -99,7 +98,7 @@ public class ServerHazardSpawner : NetworkedObject
     
     private void Exit(PlayerLeftHazardEventArgs ev)
     {
-        if (_hazard != ev.Hazard)
+        if (_hazard != ev.Hazard.Base)
             return;
         
         foreach (AegisAction action in Source.onExiting)

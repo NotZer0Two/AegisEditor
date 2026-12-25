@@ -1,4 +1,5 @@
 using AegisEditor.API.Enum;
+using AegisEditor.API.Extensions;
 using AegisEditor.Editor.Extensions;
 using UnityEditor;
 
@@ -32,6 +33,12 @@ public static class MiscMenu
     [MenuItem(Editor.Path + Path + "Asset")]
     private static void OnCreateAsset() => BundleExtensions.GetBundle()?.AddAsset(Selection.activeTransform);
 
+    [MenuItem(Editor.Path + Path + "Phone")]
+    private static void OnCreatePhone() => BundleExtensions.GetBundle()?.AddAsset(Selection.activeTransform, SpawnableAssetType.Phone);
+
+    [MenuItem(Editor.Path + Path + "Tesla Gate")]
+    private static void OnCreateTeslaGate() => BundleExtensions.GetBundle()?.AddAsset(Selection.activeTransform, SpawnableAssetType.TeslaGate);
+
     [MenuItem(Editor.Path + Path + "Interactable")]
     private static void OnCreateInteractable() => BundleExtensions.GetBundle()
         ?.AddInteractable(Selection.activeTransform, AegisInteractableShape.Box);
@@ -58,7 +65,7 @@ public static class MiscMenu
     private static void OnCreateSpawnPoint() => BundleExtensions.GetBundle()?.AddSpawnPoint(Selection.activeTransform);
     
     [MenuItem(Editor.Path + Path + "Particles")]
-    private static void OnCreateParticles() => BundleExtensions.GetBundle()?.AddSpawnPoint(Selection.activeTransform);
+    private static void OnCreateParticles() => BundleExtensions.GetBundle()?.AddParticle(Selection.activeTransform);
     
     [MenuItem(Editor.Path + "/Spawnables", true)]
     private static bool OnPrimitiveValidation() => BundleExtensions.GetBundle() != null;

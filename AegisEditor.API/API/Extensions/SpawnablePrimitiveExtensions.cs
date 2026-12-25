@@ -3,6 +3,7 @@ using AegisEditor.API.Enum;
 using AegisEditor.API.Features;
 using AegisEditor.API.Features.Editor;
 using AegisEditor.API.Features.Spawnable;
+using AegisEditor.API.Features.Utils;
 using UnityEngine;
 
 namespace AegisEditor.API.Extensions;
@@ -30,29 +31,36 @@ public static class SpawnablePrimitiveExtensions
     /// Changes the type of the primitive in editor
     /// </summary>
     ///  <remarks>Editor ONLY!!!!</remarks>
+
     public static void ChangeType(this AegisPrimitive primitive, SpawnablePrimitive primitiveType)
     {
         primitive.PrimitiveType = primitiveType;
-        primitive.ObjectFilter.sharedMesh = MaterialCache.GetMeshFromCache(primitiveType);
+
+        Mesh mesh = MaterialCache.GetMeshFromCache(primitiveType);
+        primitive.ObjectFilter.sharedMesh = mesh;
 
         if (primitiveType == SpawnablePrimitive.Cube)
         {
-            if (primitive.ObjectCollider.GetType() != typeof(BoxCollider))
+            if (primitive.ObjectCollider is not BoxCollider)
                 UnityEngine.Object.DestroyImmediate(primitive.ObjectCollider);
 
             primitive.ObjectCollider = primitive.GetComponentOrCreate<BoxCollider>();
         }
         else
         {
-            if (primitive.ObjectCollider.GetType() != typeof(MeshCollider))
+            if (primitive.ObjectCollider is not MeshCollider)
                 UnityEngine.Object.DestroyImmediate(primitive.ObjectCollider);
 
             MeshCollider meshCollider = primitive.GetComponentOrCreate<MeshCollider>();
-            meshCollider.convex = primitiveType != SpawnablePrimitive.Plane && primitiveType != SpawnablePrimitive.Quad;
+
+            meshCollider.sharedMesh = null;
+            meshCollider.sharedMesh = mesh;
+            meshCollider.convex = !primitiveType.IsFlat();
 
             primitive.ObjectCollider = meshCollider;
         }
 
         primitive.ObjectCollider.hideFlags = HideFlags.HideInInspector;
+        primitive.ObjectCollider.enabled = primitive.IsCollidable;
     }
 }

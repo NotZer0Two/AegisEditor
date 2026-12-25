@@ -3,7 +3,7 @@ using AegisEditor.API.Features.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace AegisEditor.Editor.Extensions;
+namespace AegisEditor.API.Extensions;
 
 /// <summary>
 /// Extensions for <see cref="AegisPrefab"/>.

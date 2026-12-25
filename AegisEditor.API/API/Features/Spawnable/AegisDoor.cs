@@ -29,6 +29,12 @@ public class AegisDoor : AegisSpawnable
     /// </summary>
     [Tooltip("Everything less than 0 will set the default game value")]
     public float Health = -1;
+
+    /// <summary>
+    /// Whether the door ignores all damage.
+    /// </summary>
+    [Tooltip("The door cannot be destroyed by anything.")]
+    public bool Unbreakable;
     
     /// <summary>
     /// Is the door opened.
@@ -91,6 +97,14 @@ public class AegisDoor : AegisSpawnable
         SpawnableDoorType.HeavyContainment => "HCZ BreakableDoor",
         SpawnableDoorType.Entrance => "EZ BreakableDoor",
         SpawnableDoorType.BulkDoor => "HCZ BulkDoor",
+        SpawnableDoorType.Door914 => "914 Door",
+        SpawnableDoorType.GarageDoorWhite => "GarageDoor_White Variant",
+        SpawnableDoorType.GarageDoorWhiteTall => "GarageDoor_White_Tall",
+        SpawnableDoorType.GarageDoorYellow => "GarageDoor_Yellow",
+        SpawnableDoorType.GateDoor => "Keycard Pryable GateDoor",
+        SpawnableDoorType.SZ_Exterior_Double => "SZ Exterior Double Door",
+        SpawnableDoorType.SZ_Exterior_Single => "SZ Exterior Single door",
+        SpawnableDoorType.SZ_Interior_Single => "SZ Interior Single door",
         _ => "EZ BreakableDoor",
     };
     

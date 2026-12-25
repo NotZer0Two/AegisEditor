@@ -30,12 +30,6 @@ public class ServerAssetsSpawner : NetworkedObject
         t.SetPositionAndRotation(source.transform.position, source.transform.rotation);
         t.localScale = source.transform.lossyScale;
         
-        if (assets.TryGetComponent(out StructurePositionSync structurePositionSync))
-        {
-            structurePositionSync.Network_position = source.transform.position;
-            structurePositionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(source.transform.rotation.eulerAngles.y / 5.625f);
-        }
-
         NetId = assets.netId;
         ClientSideRegistry.TrackedIds.Add(NetId);
     }

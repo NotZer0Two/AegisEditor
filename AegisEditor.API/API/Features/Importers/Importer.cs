@@ -4,7 +4,7 @@ using AegisEditor.Editor.API.Interfaces;
 using UnityEditor;
 using UnityEngine;
 
-namespace AegisEditor.Editor.API.Features;
+namespace AegisEditor.API.Features.Importers;
 
 /// <summary>
 /// Base importer. Subclasses only parse the format and build the objects.
