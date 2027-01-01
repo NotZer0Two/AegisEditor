@@ -14,7 +14,7 @@ namespace AegisEditor.Editor.Importer.Live;
 /// <summary>
 /// Creates the spawn location asset of a schematic and assigns it to the root.
 /// </summary>
-internal static class SpawnLocations
+public static class SpawnLocations
 {
     private const string Folder = "Assets/AegisEditor/SpawnLocations";
 

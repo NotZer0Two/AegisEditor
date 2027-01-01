@@ -42,6 +42,21 @@ public class Editor
         typeof(AegisHealthObject),
     };
 
+    internal static void BakeWaypoint(AegisWaypoint waypoint)
+    {
+        var box = waypoint.boundsCollider;
+        waypoint.boundsSize = waypoint.WorldSize;
+        if (!box)
+            return;
+
+        var t = waypoint.transform;
+        var center = box.transform.TransformPoint(box.center);
+        var delta = t.position - center;
+        t.position = center;
+        foreach (Transform child in t)
+            child.position += delta;
+    }
+
     /// <summary>
     /// Builds a bundle.
     /// </summary>
@@ -89,6 +104,9 @@ public class Editor
                     foreach (SpeakerClip clip in speaker.Clips)
                         Debug.Log($"Baked '{clip.Name}' to {clip.FileName}.pcm");
                 }
+
+                foreach (var waypoint in root.GetComponentsInChildren<AegisWaypoint>(true))
+                    BakeWaypoint(waypoint);
 
                 HashSet<Component> kept = new();
 

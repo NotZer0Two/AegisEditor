@@ -19,4 +19,28 @@ public enum SpawnableDoorType
     
     [AssetsName("HCZ BulkDoor")]
     BulkDoor,
+    
+    [AssetsName("914 Door")]
+    Door914,
+    
+    [AssetsName("GarageDoor_White Variant")]
+    GarageDoorWhite,
+    
+    [AssetsName("GarageDoor_White_Tall")]
+    GarageDoorWhiteTall,
+    
+    [AssetsName("GarageDoor_Yellow")]
+    GarageDoorYellow,
+    
+    [AssetsName("Keycard Pryable GateDoor")]
+    GateDoor,
+    
+    [AssetsName("SZ Exterior Double Door")]
+    SZ_Exterior_Double,
+    
+    [AssetsName("SZ Exterior Single door")]
+    SZ_Exterior_Single,
+    
+    [AssetsName("SZ Interior Single door")]
+    SZ_Interior_Single,
 }

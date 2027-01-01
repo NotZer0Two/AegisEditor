@@ -191,7 +191,7 @@ public sealed class ClientSideParticles : NetworkedObject, IParticleTarget
             Buffer.Add((PropertyUpdate.Scale, _scales[index]));
 
         if (recolored)
-            Buffer.Add((PropertyUpdate.PrimitiveColor, AegisPrimitive.ToNetworkColor(_colors[index])));
+            Buffer.Add((PropertyUpdate.PrimitiveColor, _colors[index]));
     }
 
     private static bool Differs(Color a, Color b) =>

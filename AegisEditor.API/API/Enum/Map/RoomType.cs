@@ -1,4 +1,6 @@
+using System;
 using AegisEditor.API.Attributes;
+using UnityEngine;
 
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
 
@@ -128,6 +130,8 @@ public enum RoomType
     [AssetsName("HCZ_MicroHID_New")]
     HczMicroHid,
 
+    [Tooltip("USE SzExterior From now on")]
+    [Obsolete($"Use {nameof(SzExterior)} instead.")]
     [AssetsName("Outside")]
     Surface,
 
@@ -195,5 +199,30 @@ public enum RoomType
     HczWaysideIncinerator,
 
     [AssetsName("HCZ_Intersection_Ramp")]
-    HczRampTunnel
+    HczRampTunnel,
+
+    [AssetsName("LCZ_ChkpC")]
+    LczCheckpointC,
+
+    [AssetsName("HCZ_ChkpC")]
+    HczCheckpointC,
+
+    [AssetsName("LCZ_Plants_2")]
+    LczGreenhouse2,
+
+    [AssetsName("SurfaceZone_ArtPass")]
+    SzExterior,
+
+    [AssetsName("SZ_GATE_A")]
+    SzGateA,
+
+    [AssetsName("SZ_GATE_A")]
+    SzGateB,
+
+    [AssetsName("SZ_CASSIE_ROOM")]
+    SzCassie,
+
+    [AssetsName("SZ_GARAGE")]
+    SzGarage
+
 }

@@ -31,6 +31,8 @@
         <Reference Include="UnityEngine.IMGUIModule" Private="false" />
         <Reference Include="UnityEngine.AudioModule" Private="false" />
         <Reference Include="UnityEngine.JSONSerializeModule" Private="false" />
+        <Reference Include="UnityEngine.ImageConversionModule" Private="false" />
+        <Reference Include="System" Private="false" />
         <Reference Include="System.Core" Private="false" />
         <Reference Include="netstandard" Private="false" />
     </ItemGroup>

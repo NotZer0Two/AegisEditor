@@ -27,7 +27,7 @@ public class MainHelpCommand : ICommand
         + " - aegiseditor listBundles <color=#F0F578>[Aliases: ae listb, ae lsb]</color> \n → <color=#E0A434>Gets all bundles which are loaded or can be loaded.</color>\n"
         + " - aegiseditor loadBundle (bundleName) <color=#F0F578>[Aliases: ae ldb, ae loadb]</color> \n → <color=#E0A434>Loads bundle.</color>\n"
         + " - aegiseditor listPrefabs (bundleName) <color=#F0F578>[Aliases: ae lp, ae listp, ae lsp, ae lsprefab]</color> \n → <color=#E0A434>Gets prefabs which can be spawned in bundle.</color>\n"
-        + " - aegiseditor spawnPrefab (bundleName) (prefabName) <color=#F0F578>[Aliases: ae sp, ae s]</color> \n → <color=#E0A434>Spawns prefab on current position of player.</color>\n"
+        + " - aegiseditor spawnPrefab (bundleName) [prefabName|*] [scale] <color=#F0F578>[Alias: ae sp]</color> \n → <color=#E0A434>Spawns a prefab at your position. Use * the prefab name to spawn all prefabs in the bundle.</color>\n"
         + " - aegiseditor spawnedPrefabs (bundleName) <color=#F0F578>[Aliases: ae spawned]</color> \n → <color=#E0A434>Gets spawned prefabs for specific bundle.</color>\n"
         + " - aegiseditor removePrefab (bundleName) (id) <color=#F0F578>[Aliases: ae remove, ae rp]</color> \n → <color=#E0A434>Removes spawned prefab by id.</color>\n"
         + " - aegiseditor removeAll <color=#F0F578>[Aliases: ae ra]</color> \n → <color=#E0A434>Deletes all spawned prefabs.</color>\n"

@@ -17,7 +17,10 @@ public class AegisAssets : AegisSpawnable
     [
         "Packages/it.pyyra.aegiseditor/Assets/Prefabs/Connector/",
         "Packages/it.pyyra.aegiseditor/Assets/Prefabs/ShootingTarget/",
-        "Packages/it.pyyra.aegiseditor/Assets/Prefabs/Workstation/"
+        "Packages/it.pyyra.aegiseditor/Assets/Prefabs/Workstation/",
+        "Packages/it.pyyra.aegiseditor/Assets/Prefabs/Barbed Wire/",
+        "Packages/it.pyyra.aegiseditor/Assets/Prefabs/Tesla/",
+        "Packages/it.pyyra.aegiseditor/Assets/Prefabs/Phone/"
     ];
 
     private GameObject _visual;

@@ -146,7 +146,7 @@ public class AegisLocker : AegisSpawnable, ISerializationCallbackReceiver
     /// <inheritdoc />
     public void OnBeforeSerialize()
     {
-        if (!Application.isEditor)
+        if (LootPool == null || Slots == null || (!Application.isEditor && LootPool.Count == 0 && Slots.Count == 0))
             return;
 
         string loot = string.Join(";", LootPool.Select(l =>

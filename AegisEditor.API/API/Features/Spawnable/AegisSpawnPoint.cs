@@ -23,12 +23,17 @@ public class AegisSpawnPoint : AegisSpawnable
     
     public float chance = 10f;
     
-    private void Awake()
+    protected override void Awake()
     {
+        base.Awake();
         _instances.Add(this);
     }
 
-    private void OnDestroy() => _instances.Remove(this);
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        _instances.Remove(this);
+    }
     
     private void OnDrawGizmos()
     {

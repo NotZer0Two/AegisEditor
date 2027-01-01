@@ -1,3 +1,4 @@
+using AegisEditor.API.Extensions;
 using AegisEditor.API.Features.Editor;
 using AegisEditor.Editor.Extensions;
 using UnityEditor;

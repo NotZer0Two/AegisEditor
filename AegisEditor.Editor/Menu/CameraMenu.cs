@@ -1,4 +1,5 @@
 using AegisEditor.API.Enum;
+using AegisEditor.API.Extensions;
 using AegisEditor.Editor.Extensions;
 using UnityEditor;
 

@@ -1,6 +1,8 @@
 using System.Linq;
 using AegisEditor.API.Features.ScriptableObjects;
 using LabApi.Features.Wrappers;
+using MapGeneration;
+using MapGeneration.Holidays;
 using UnityEngine;
 
 namespace AegisEditor.API.Extensions;
@@ -24,7 +26,33 @@ public static class SpawnLocationExtensions
                 pose = new Pose(fixedLocation.Position, Quaternion.Euler(fixedLocation.Rotation));
                 return true;
             case RoomSpawnpointLocation roomLocation:
-                return roomLocation.Room.FindRoom().TryGetPose(roomLocation.LocalPosition, Quaternion.Euler(roomLocation.LocalRotation), out pose);
+                RoomIdentifier? room = roomLocation.Room.FindRoom();
+
+                if (room == null)
+                {
+                    pose = Pose.identity;
+                    return false;
+                }
+
+                bool isChristmas = HolidayUtils.IsHolidayActive(HolidayType.Christmas);
+                bool isHalloween = HolidayUtils.IsHolidayActive(HolidayType.Halloween);
+
+                if (isChristmas && !roomLocation.Christmas)
+                {
+                    pose = Pose.identity;
+                    return false;
+                }
+
+                if (isHalloween && !roomLocation.Halloween)
+                {
+                    pose = Pose.identity;
+                    return false;   
+                }
+
+                return room.TryGetPose(
+                    roomLocation.LocalPosition,
+                    Quaternion.Euler(roomLocation.LocalRotation),
+                    out pose);
             default:
                 pose = Pose.identity;
                 return false;
