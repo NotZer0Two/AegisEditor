@@ -20,7 +20,7 @@
         <nullable>enable</nullable>
         <NoWarn>CS0649</NoWarn>
         
-        <Version>5.4.15</Version>
+        <Version>5.6.15</Version>
     </PropertyGroup>
 
     <ItemGroup>
